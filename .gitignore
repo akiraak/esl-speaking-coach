@@ -13,3 +13,6 @@ build/
 
 # tools/memory-length: Swift から毎回抽出する system prompt（生成物）
 tools/memory-length/fixtures/extracted/
+
+# 作業中の生成物（聞き比べの音・評価の出力。docs/plans から場所を指す）
+work/

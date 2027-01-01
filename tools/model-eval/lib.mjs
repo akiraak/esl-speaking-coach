@@ -1,7 +1,7 @@
 // Phase 3 実測比較の共通ライブラリ（プロバイダアダプタ + SSE 計測）
 import { readFileSync } from "node:fs";
 
-const SECRETS = "/Users/akiraak/Projects/esl-speaking-coach/.secrets";
+const SECRETS = process.env.ESL_SECRETS_DIR ?? "/Users/akiraak/Projects/esl-speaking-coach/.secrets";
 const readKey = (name) => {
   try {
     return readFileSync(`${SECRETS}/${name}`, "utf8").trim();
@@ -16,6 +16,20 @@ export const keys = {
   openrouter: readKey("openrouter-api-key"),
   gemini: readKey("gemini-api-key"),
 };
+
+// local-ai-server（家の LLM マシン。OpenAI 互換）。**宛先と鍵は環境変数からだけ読む**
+// （このリポジトリは public なのでホスト名を書かない）。LOCAL_AI_LLM_URL は `.../v1` まで。
+export const local = {
+  baseURL: process.env.LOCAL_AI_LLM_URL ?? null,
+  apiKey: process.env.LOCAL_AI_LLM_TOKEN ?? null,
+};
+
+// プロバイダを回せるか（要る鍵・宛先があるか）。各 run_*.mjs の skip 判定はここ 1 箇所。
+export function available(provider) {
+  if (provider.id.startsWith("local-")) return Boolean(local.baseURL && local.apiKey);
+  if (provider.id.startsWith("gemma-")) return Boolean(keys.gemini);
+  return Boolean(keys.anthropic);
+}
 
 // 文末判定: 蓄積テキストに文終端 ([.!?] + 空白/改行/末尾) が現れた最初の時刻を first-sentence とする
 function hasSentenceEnd(text) {
@@ -173,6 +187,28 @@ export async function openaiStream({
     if (choice.finish_reason) finishReason = choice.finish_reason;
   }
   return { text, reasoning, ttft, ttfr, firstSentence, total: performance.now() - t0, finishReason, usage };
+}
+
+// local-ai-server の文章の LLM（llama.cpp の OpenAI 互換）。返却形を anthropicStream / geminiStream と揃える。
+// - model は窓口の名前（`gemma4` = 考えない設定の Gemma 4 26B）。既定の Glimmer は考えるのを切れない
+// - structured outputs は response_format の json_schema
+// - effort / プロンプトキャッシュの指定は無い（送らない）
+export async function localStream({ model = "gemma4", system, messages, maxTokens = 1024, schema = null }) {
+  const r = await openaiStream({
+    baseURL: local.baseURL, apiKey: local.apiKey, model, system, messages, maxTokens,
+    extra: schema
+      ? { response_format: { type: "json_schema", json_schema: { name: "result", strict: true, schema } } }
+      : {},
+  });
+  return {
+    text: r.text, reasoning: r.reasoning, ttft: r.ttft, firstSentence: r.firstSentence, total: r.total,
+    stopReason: r.finishReason,
+    usage: {
+      input_tokens: r.usage?.prompt_tokens ?? null,
+      output_tokens: r.usage?.completion_tokens ?? null,
+      total_tokens: r.usage?.total_tokens ?? null,
+    },
+  };
 }
 
 // Gemini API（Gemma 4 の評価用。Anthropic / OpenAI いずれとも形が違うので専用アダプタ）。

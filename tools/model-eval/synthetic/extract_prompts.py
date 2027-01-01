@@ -6,9 +6,10 @@ Swift の複数行文字列リテラルだけを直接パースする。規則:
   - 閉じ側のインデントぶんを各行の先頭から取り除く
   - 行末のバックスラッシュは「改行を出力しない」継続
 '''
-import re, sys, pathlib
+import os, re, sys, pathlib
 
-ROOT = pathlib.Path("/Users/akiraak/Projects/esl-speaking-coach")
+# 作業ディレクトリへコピーして使うので、リポジトリの場所は環境変数で渡せるようにする
+ROOT = pathlib.Path(os.environ.get("ESL_REPO", "/Users/akiraak/Projects/esl-speaking-coach"))
 
 TARGETS = [
     ("EslSpeakingCoach/Claude/CoachSystemPrompt.swift", "text", "system-conversation.txt"),

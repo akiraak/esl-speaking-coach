@@ -9,6 +9,7 @@ const RATES = {
   "sonnet-5": { in: 3, out: 15, cacheRead: 0.3, cacheWrite: 3.75 },
   "haiku-4-5": { in: 1, out: 5, cacheRead: 0.1, cacheWrite: 1.25 },
   "gemma-4-31b-it": { in: 0, out: 0, cacheRead: 0, cacheWrite: 0 },
+  "local-gemma4": { in: 0, out: 0, cacheRead: 0, cacheWrite: 0 }, // 家の GPU。従量なし
 };
 const GEMMA_METERED = { in: 0.1, out: 0.35 };
 

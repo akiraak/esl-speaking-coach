@@ -78,5 +78,9 @@ node run_topic.mjs && node report_topic.mjs
 - プロバイダのアダプタは `lib.mjs`: `anthropicStream`（Anthropic 本家 / 互換）、
   `openaiStream`（DashScope / OpenRouter）、`geminiStream`（Gemini API。Gemma 4 の評価用。
   `systemInstruction` + `responseJsonSchema`。effort / thinking / キャッシュの概念が無い）
+- **local-ai-server（家の LLM マシン）**: プロバイダ `local-gemma4`（`lib.mjs` の `localStream`。OpenAI 互換）。
+  宛先と鍵は環境変数 `LOCAL_AI_LLM_URL`（`.../v1` まで）/ `LOCAL_AI_LLM_TOKEN` からだけ読む
+  （無ければ黙って飛ばす。**ホスト名はリポジトリに書かない**）。`extract_prompts.py` のリポジトリの場所は
+  `ESL_REPO`、`.secrets` の場所は `ESL_SECRETS_DIR` で渡せる。結果は docs/plans/local-ai-server-migration.md
 - 合否基準と Phase 5 での実測結果は docs/plans/archive/cheap-chinese-ai-models.md の
   「Phase 5 具体化 / 実施記録」を参照

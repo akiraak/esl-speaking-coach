@@ -2,7 +2,7 @@
 // リクエスト形は本番同一（stream / max_tokens 1024 / system に cache_control）。
 // sonnet-5 のみ effort: low。haiku は effort 非対応、Gemma には概念が無いので送らない。
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
-import { keys, anthropicStream, geminiStream, sleep } from "./lib.mjs";
+import { available, anthropicStream, geminiStream, localStream, sleep } from "./lib.mjs";
 
 const DIR = new URL(".", import.meta.url).pathname;
 const CASES = JSON.parse(readFileSync(`${DIR}fixtures/cases-synth.json`, "utf8"));
@@ -33,13 +33,19 @@ const providers = [
     }),
     delayMs: 4000,
   },
+  {
+    // local-ai-server の Gemma 4 26B（考えない設定）。docs/plans/local-ai-server-migration.md Phase 0
+    id: "local-gemma4",
+    gen: (system, messages) => localStream({ system, messages, maxTokens: 1024 }),
+    delayMs: 100,
+  },
 ];
 
 const allCases = [...CASES.conversation, ...CASES.wordquiz];
 const results = existsSync(OUT) ? JSON.parse(readFileSync(OUT, "utf8")) : {};
 
 for (const provider of providers) {
-  if (provider.id === "gemma-4-31b-it" ? !keys.gemini : !keys.anthropic) continue;
+  if (!available(provider)) continue;
   results[provider.id] ??= {};
   for (const c of allCases) {
     const system = SYSTEMS[c.system ?? "conversation"];

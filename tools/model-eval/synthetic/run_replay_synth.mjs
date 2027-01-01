@@ -3,7 +3,7 @@
 // 「文脈の引き継ぎ」「同じ話の繰り返し」「キャラの一貫性」が出る。
 // Gemma は台本形式が成立しないため対象外（単発で 35/35 致命的違反）。
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
-import { keys, anthropicStream, sleep } from "./lib.mjs";
+import { available, anthropicStream, localStream, sleep } from "./lib.mjs";
 
 const DIR = new URL(".", import.meta.url).pathname;
 const CASES = JSON.parse(readFileSync(`${DIR}fixtures/cases-synth.json`, "utf8"));
@@ -23,12 +23,16 @@ const providers = [
       model: "claude-haiku-4-5", system: SYSTEM, messages, maxTokens: 1024,
     }),
   },
+  {
+    id: "local-gemma4",
+    gen: (messages) => localStream({ system: SYSTEM, messages, maxTokens: 1024 }),
+  },
 ];
 
 const results = existsSync(OUT) ? JSON.parse(readFileSync(OUT, "utf8")) : {};
 
 for (const provider of providers) {
-  if (!keys.anthropic) continue;
+  if (!available(provider)) continue;
   results[provider.id] ??= {};
   for (const replay of CASES.replay) {
     if (results[provider.id][replay.id]?.done) continue;

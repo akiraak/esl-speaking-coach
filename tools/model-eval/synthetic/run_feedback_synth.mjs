@@ -3,7 +3,7 @@
 // sonnet-5 のみ effort: high（haiku は 400、Gemma には概念が無いので送らない）。
 // Gemma は会話ターンでは失格だが、こちらは structured outputs 経路なので対象に含める。
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
-import { keys, anthropicStream, geminiStream, sleep } from "./lib.mjs";
+import { available, anthropicStream, geminiStream, localStream, sleep } from "./lib.mjs";
 
 const DIR = new URL(".", import.meta.url).pathname;
 const CASES = JSON.parse(readFileSync(`${DIR}fixtures/cases-synth.json`, "utf8"));
@@ -70,12 +70,20 @@ const providers = [
     }),
     delayMs: 4000,
   },
+  {
+    id: "local-gemma4",
+    gen: (c) => localStream({
+      system: SYSTEM, messages: [{ role: "user", content: userMessage(c) }],
+      maxTokens: 8192, schema: SCHEMA,
+    }),
+    delayMs: 100,
+  },
 ];
 
 const results = existsSync(OUT) ? JSON.parse(readFileSync(OUT, "utf8")) : {};
 
 for (const provider of providers) {
-  if (provider.id === "gemma-4-31b-it" ? !keys.gemini : !keys.anthropic) continue;
+  if (!available(provider)) continue;
   results[provider.id] ??= {};
   for (const c of CASES.feedback) {
     results[provider.id][c.id] ??= [];

@@ -31,6 +31,12 @@
   - 方針: 既存の差し替え境界に local-ai-server を 1 つ足す（クラウド経路は消さない）。全経路を管理画面から選べる状態で
     実機比較し、最後に既定を切り替えるか決める。ホスト名・鍵はリポジトリに書かない（このリポジトリは public）
   - [ ] Phase 0: 前提の確認と決定（iPhone からの到達性 / 英語の読み上げの質と 2 キャラの声 / Gemma 4 の会話の質 / レイテンシの当たり）
+    - [x] 開発機からの計測（読み上げ 0.11 秒/文・STT の確定は commit 前に届く・LLM 最初の文まで 0.59 秒）2027-01-01
+    - [x] Gemma 4 の機械チェック（会話 27/36・発話 3 行が 8 件 / フィードバック 17/21・mansion 0/3 / 記憶ノート可）2027-01-01
+    - [ ] iPhone から両マシンへ届くか（LLM マシンは LAN から届かない。local-ai-server 側の対応が要る見込み）
+    - [ ] 読み上げを耳で聞いて TTS モデルを決める（`work/local-ai-phase0/listen.html`。Qwen3-TTS はサーバ全体の切替が要る）
+    - [ ] 英語の手本の声 2 つ（Chobi / Naruko）を local-ai-server に足す
+    - [ ] sonnet-5 とのブラインド比較（鍵のある Mac で `tools/model-eval/`）
   - [ ] Phase 1: 共通基盤（接続設定・Keychain・seed 引数・ATS 例外・管理画面の接続欄・利用量 $0）
   - [ ] Phase 2: TTS（`LocalAITTSClient` + `TTSProvider.localAI`）
   - [ ] Phase 3: 文章生成（送受信の共通層 + OpenAI 互換。3a 会話ターン → 3b structured outputs の 4 経路）
